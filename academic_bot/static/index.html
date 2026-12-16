@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScholarScout HUD — US &amp; EU Academic Contact Bot</title>
+  <title>ScholarScout — Academic &amp; B2B Lead Discovery HUD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -44,28 +44,26 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .hidden { display: none !important; }
+
     .app-shell {
-      max-width: 1420px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 20px 24px 56px;
+      padding: 18px 20px 56px;
     }
 
-    /* HUD Topbar */
     header.topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 0 0 16px;
+      gap: 14px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--hairline);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-mark {
       width: 32px;
@@ -75,9 +73,8 @@
       border: 1px solid var(--hairline-strong);
       display: grid;
       place-items: center;
-      position: relative;
+      flex-shrink: 0;
     }
-
     .brand-mark::after {
       content: "";
       width: 10px;
@@ -87,53 +84,68 @@
       box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
     }
 
-    h1 {
-      font-size: 19px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 8px; }
     .ver-tag {
-      font-size: 10.5px;
-      color: var(--cyan);
+      font-size: 10.5px; color: var(--cyan);
       border: 1px solid rgba(0, 240, 255, 0.35);
       background: rgba(0, 240, 255, 0.06);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
+      padding: 1px 6px; border-radius: 4px; font-weight: 500;
     }
+    .subtitle { color: var(--ink-subtle); font-size: 12px; }
 
-    .subtitle {
-      color: var(--ink-subtle);
-      font-size: 12.5px;
-    }
-
-    .top-badges {
+    .header-controls {
       display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
 
-    .hud-pill {
-      border: 1px solid var(--hairline);
+    .mode-switcher {
+      display: inline-flex;
       background: var(--surface-1);
-      color: var(--ink-muted);
-      font-size: 11.5px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      white-space: nowrap;
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
     }
-
-    .hud-pill.cyan {
-      border-color: rgba(0, 240, 255, 0.35);
+    .mode-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-subtle);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--surface-3);
+      border-color: var(--cyan);
       color: var(--cyan);
     }
 
-    /* Command & Filter Panels */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .nav-tab {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      color: var(--ink-subtle);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background: var(--surface-3);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
     .panel {
       background: var(--surface-1);
       border: 1px solid var(--hairline);
@@ -147,44 +159,29 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-
-    .prompt-wrap {
-      position: relative;
-      flex: 1;
-    }
-
+    .prompt-wrap { position: relative; flex: 1; }
     .prompt-prefix {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--cyan);
-      font-size: 12px;
-      pointer-events: none;
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--cyan); font-size: 12px; pointer-events: none;
     }
+    .prompt-input { padding-left: 34px !important; }
 
-    #botPrompt {
-      padding-left: 34px;
-    }
-
-    input[type="text"], select {
+    input[type="text"], input[type="number"], input[type="email"], input[type="password"], select {
       background: var(--surface-2);
       border: 1px solid var(--hairline);
       color: var(--ink);
       border-radius: 6px;
-      padding: 9px 12px;
-      font-size: 13.5px;
+      padding: 8px 11px;
+      font-size: 13px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease;
       width: 100%;
     }
-
-    input[type="text"]:focus, select:focus {
+    input:focus, select:focus {
       border-color: var(--cyan);
       box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.2);
     }
-
     input::placeholder { color: var(--ink-tertiary); }
 
     .filters-grid {
@@ -193,18 +190,25 @@
       gap: 10px;
       align-items: end;
     }
-
-    @media (max-width: 960px) { .filters-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 600px) {
-      .filters-grid { grid-template-columns: 1fr; }
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 1024px) {
+      .filters-grid, .biz-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .filters-grid, .biz-grid { grid-template-columns: 1fr; }
       .bot-prompt-row { flex-direction: column; }
     }
 
     label.field-label {
       display: block;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ink-subtle);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       font-weight: 500;
@@ -216,54 +220,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--hairline);
     }
 
-    .role-chips {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .role-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      color: var(--ink-muted);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      user-select: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--hairline);
+      color: var(--ink-muted); padding: 5px 10px; border-radius: 6px;
+      font-size: 12px; cursor: pointer; user-select: none;
     }
-
     .chip input { accent-color: var(--cyan); cursor: pointer; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border-radius: 6px;
-      padding: 9px 15px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid transparent;
-      font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 6px; padding: 8px 14px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; border: 1px solid transparent; font-family: inherit;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -272,321 +250,146 @@
       border-color: rgba(0, 240, 255, 0.4);
       color: var(--cyan);
     }
-    .btn-cyan:hover:not(:disabled) {
-      background: rgba(0, 240, 255, 0.2);
-      border-color: var(--cyan);
-    }
-    .btn-cyan:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cyan:hover:not(:disabled) { background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); }
+    .btn-cyan:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-secondary {
       background: var(--surface-2);
       border-color: var(--hairline);
       color: var(--ink-muted);
     }
-    .btn-secondary:hover:not(:disabled) {
-      border-color: var(--hairline-strong);
-      color: var(--ink);
-      background: var(--surface-3);
-    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--hairline-strong); color: var(--ink); background: var(--surface-3); }
     .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .examples {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; }
     .example-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      color: var(--ink-subtle);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 11.5px;
-      cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--hairline);
+      color: var(--ink-subtle); padding: 4px 10px; border-radius: 9999px;
+      font-size: 11.5px; cursor: pointer;
     }
     .example-btn:hover { color: var(--cyan); border-color: rgba(0, 240, 255, 0.4); }
 
-    /* Verify Strip */
     .verify-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: var(--surface-1); border: 1px solid var(--hairline);
+      border-radius: 8px; padding: 9px 14px; margin-bottom: 12px;
     }
-    .verify-bar input { max-width: 340px; padding: 7px 10px; }
+    .verify-bar input { max-width: 340px; padding: 6px 10px; }
     .verify-output { font-size: 12px; color: var(--ink-muted); }
 
-    /* Telemetry & Source Strip */
     .telemetry-panel {
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      background: var(--surface-1); border: 1px solid var(--hairline);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
     }
-
     .telemetry-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .status-line { display: flex; align-items: center; gap: 9px; color: var(--ink-muted); font-size: 12.5px; }
+    .pulse { width: 8px; height: 8px; border-radius: 9999px; background: var(--ink-tertiary); flex-shrink: 0; }
+    .pulse.active { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1s infinite; }
+    .pulse.done { background: var(--success); box-shadow: 0 0 8px rgba(39, 166, 68, 0.6); }
+    .pulse.error { background: var(--danger); }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    .status-line {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--ink-muted);
-      font-size: 12.5px;
-    }
-
-    .pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--ink-tertiary);
-      flex-shrink: 0;
-    }
-    .pulse.active {
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-      animation: blink 1s infinite;
-    }
-    .pulse.done {
-      background: var(--success);
-      box-shadow: 0 0 8px rgba(39, 166, 68, 0.6);
-    }
-    .pulse.error {
-      background: var(--danger);
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    .metrics-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      font-size: 12.5px;
-      color: var(--ink-subtle);
-    }
+    .metrics-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12.5px; color: var(--ink-subtle); }
     .metrics-row strong { color: var(--ink); }
     .metrics-row strong.cyan { color: var(--cyan); }
-
-    .actions-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .actions-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .sources-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--hairline);
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline);
     }
-
     .src-badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--hairline);
-      background: var(--surface-2);
-      color: var(--ink-tertiary);
+      font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--surface-2); color: var(--ink-tertiary);
     }
-    .src-badge.hit {
-      border-color: rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.06);
-    }
+    .src-badge.hit { border-color: rgba(0, 240, 255, 0.35); color: var(--cyan); background: rgba(0, 240, 255, 0.06); }
 
     .log-drawer {
-      display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background: var(--canvas);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      max-height: 140px;
-      overflow-y: auto;
-      font-size: 11.5px;
-      color: var(--ink-subtle);
+      display: none; margin-top: 10px; padding: 10px;
+      background: var(--canvas); border: 1px solid var(--hairline); border-radius: 6px;
+      max-height: 140px; overflow-y: auto; font-size: 11.5px; color: var(--ink-subtle);
     }
     .log-drawer.open { display: block; }
 
-    /* Local Quick Filter Bar */
     .quick-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
     }
-    .quick-filter-bar input {
-      max-width: 300px;
-      padding: 6px 10px;
-      font-size: 12.5px;
-    }
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
+    .quick-filter-bar input { max-width: 300px; padding: 6px 10px; font-size: 12.5px; }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 4px; }
     .seg-btn {
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      color: var(--ink-subtle);
-      padding: 5px 10px;
-      border-radius: 5px;
-      font-size: 12px;
-      cursor: pointer;
+      background: var(--surface-1); border: 1px solid var(--hairline);
+      color: var(--ink-subtle); padding: 5px 10px; border-radius: 5px;
+      font-size: 12px; cursor: pointer;
     }
-    .seg-btn.active {
-      background: var(--surface-3);
-      border-color: var(--cyan);
-      color: var(--ink);
-    }
+    .seg-btn.active { background: var(--surface-3); border-color: var(--cyan); color: var(--ink); }
 
-    /* Data Table */
     .table-wrap {
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      overflow-x: auto;
+      background: var(--surface-1); border: 1px solid var(--hairline);
+      border-radius: 10px; overflow-x: auto;
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 13px;
-    }
-
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
     thead th {
-      background: var(--surface-2);
-      color: var(--ink-subtle);
-      font-weight: 500;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--hairline);
-      white-space: nowrap;
-      position: sticky;
-      top: 0;
+      background: var(--surface-2); color: var(--ink-subtle); font-weight: 500;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 10px 12px; border-bottom: 1px solid var(--hairline); white-space: nowrap;
     }
-
     tbody td {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--hairline);
-      vertical-align: top;
-      color: var(--ink-muted);
+      padding: 10px 12px; border-bottom: 1px solid var(--hairline);
+      vertical-align: top; color: var(--ink-muted);
     }
-
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: var(--surface-2); }
 
     .person-name { color: var(--ink); font-weight: 500; }
-
     .role-badge {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--hairline-strong);
-      background: var(--surface-3);
-      color: var(--ink-subtle);
+      display: inline-block; margin-top: 4px; font-size: 10.5px; padding: 1px 6px;
+      border-radius: 4px; border: 1px solid var(--hairline-strong);
+      background: var(--surface-3); color: var(--ink-subtle);
     }
-    .role-badge.phd { border-color: rgba(0, 240, 255, 0.4); color: var(--cyan); }
-    .role-badge.scholar { border-color: rgba(255, 230, 0, 0.4); color: var(--yellow); }
+    .role-badge.phd, .role-badge.high { border-color: rgba(0, 240, 255, 0.4); color: var(--cyan); }
+    .role-badge.scholar, .role-badge.medium { border-color: rgba(255, 230, 0, 0.4); color: var(--yellow); }
 
-    .email-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-
+    .email-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
     .email-pill {
-      display: inline-flex;
-      align-items: center;
-      background: rgba(39, 166, 68, 0.12);
-      border: 1px solid rgba(39, 166, 68, 0.35);
-      color: #7ee797;
-      padding: 3px 8px;
-      border-radius: 5px;
-      text-decoration: none;
-      font-size: 12px;
-      white-space: nowrap;
+      display: inline-flex; align-items: center;
+      background: rgba(39, 166, 68, 0.12); border: 1px solid rgba(39, 166, 68, 0.35);
+      color: #7ee797; padding: 3px 8px; border-radius: 5px;
+      text-decoration: none; font-size: 11.5px; white-space: nowrap;
     }
-    .email-pill:hover { border-color: #27a644; }
-
     .copy-mini {
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      color: var(--ink-subtle);
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 11px;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--surface-2); border: 1px solid var(--hairline);
+      color: var(--ink-subtle); border-radius: 4px; padding: 2px 6px;
+      font-size: 10.5px; cursor: pointer; white-space: nowrap;
     }
     .copy-mini:hover { color: var(--ink); border-color: var(--hairline-strong); }
 
     .verify-badge {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--hairline-strong);
-      color: var(--ink-subtle);
+      display: inline-block; margin-top: 4px; font-size: 10px;
+      padding: 1px 6px; border-radius: 4px; border: 1px solid var(--hairline-strong);
     }
-    .verify-badge.ok {
-      border-color: rgba(39, 166, 68, 0.45);
-      color: #7ee797;
-      background: rgba(39, 166, 68, 0.08);
-    }
-    .verify-badge.bad {
-      border-color: rgba(255, 230, 0, 0.45);
-      color: var(--yellow);
-      background: rgba(255, 230, 0, 0.08);
-    }
+    .verify-badge.ok { border-color: rgba(39, 166, 68, 0.45); color: #7ee797; background: rgba(39, 166, 68, 0.08); }
+    .verify-badge.bad { border-color: rgba(255, 230, 0, 0.45); color: var(--yellow); background: rgba(255, 230, 0, 0.08); }
 
-    .source-link {
-      color: var(--accent-hover);
-      text-decoration: none;
-      font-size: 11.5px;
-      word-break: break-all;
-    }
+    .source-link { color: var(--accent-hover); text-decoration: none; font-size: 11.5px; word-break: break-all; }
     .source-link:hover { text-decoration: underline; color: var(--cyan); }
+    .source-tag { display: inline-block; margin-top: 3px; font-size: 10px; color: var(--ink-tertiary); }
 
-    .source-tag {
-      display: inline-block;
-      margin-top: 3px;
-      font-size: 10px;
-      color: var(--ink-tertiary);
-    }
+    .empty-state { padding: 40px 20px; text-align: center; color: var(--ink-subtle); }
 
-    .empty-state {
-      padding: 46px 20px;
-      text-align: center;
-      color: var(--ink-subtle);
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: grid; place-items: center; z-index: 50; padding: 16px;
     }
+    .modal-card {
+      width: 100%; max-width: 400px; background: var(--surface-1);
+      border: 1px solid var(--hairline-strong); border-radius: 10px; padding: 20px;
+    }
+    .modal-card h2 { font-size: 16px; margin-bottom: 12px; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
   </style>
 </head>
 <body>
@@ -595,172 +398,360 @@
       <div class="brand">
         <div class="brand-mark"></div>
         <div>
-          <h1>ScholarScout <span class="ver-tag mono">HUD v2</span></h1>
-          <div class="subtitle">US &amp; EU27 Academic Contact Finder — PhD Students, Academic PhD Graduates &amp; Research Scholars</div>
+          <h1>ScholarScout <span class="ver-tag mono">v0.3 Cloud</span></h1>
+          <div class="subtitle">Academic Researcher Discovery &amp; B2B Lead Intelligence Platform</div>
         </div>
       </div>
-      <div class="top-badges mono">
-        <span class="hud-pill cyan">9 Live Sources</span>
-        <span class="hud-pill">US + EU27 · Public Emails Only</span>
+
+      <div class="header-controls">
+        <div class="mode-switcher" role="tablist">
+          <button id="modeAcademicBtn" class="mode-btn active" type="button">Academic Search</button>
+          <button id="modeBusinessBtn" class="mode-btn" type="button">Business Search</button>
+        </div>
+        <button id="authOpenBtn" class="btn btn-secondary mono" type="button">Local Mode · Sign In</button>
       </div>
     </header>
 
-    <section class="panel">
-      <div class="bot-prompt-row">
-        <div class="prompt-wrap">
-          <span class="prompt-prefix mono">&gt;_</span>
-          <input
-            id="botPrompt"
-            type="text"
-            placeholder="Ask the bot naturally, e.g. Find PhD students and postdocs working on robotics at MIT or in Germany"
-          />
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="discover" type="button">Discover</button>
+      <button class="nav-tab" data-view="leads" type="button">Saved Leads (<span id="savedLeadsBadge">0</span>)</button>
+      <button class="nav-tab" data-view="jobs" type="button">History &amp; Background Jobs</button>
+    </nav>
+
+    <!-- VIEW: DISCOVER -->
+    <div id="viewDiscover">
+      <!-- ACADEMIC SEARCH PANEL -->
+      <section id="academicPanel" class="panel">
+        <div class="bot-prompt-row">
+          <div class="prompt-wrap">
+            <span class="prompt-prefix mono">&gt;_</span>
+            <input id="botPrompt" class="prompt-input" type="text" placeholder="Ask the bot naturally, e.g. Find PhD students and postdocs working on robotics at MIT or in Germany" />
+          </div>
+          <button id="askBotBtn" class="btn btn-cyan" type="button">Ask Bot</button>
         </div>
-        <button id="askBotBtn" class="btn btn-cyan" type="button">Ask Bot</button>
+
+        <div class="filters-grid">
+          <div>
+            <label class="field-label" for="fieldInput">Research Field / Topic</label>
+            <input id="fieldInput" type="text" placeholder="e.g. machine learning, CRISPR, robotics" />
+          </div>
+          <div>
+            <label class="field-label" for="countrySelect">Country (US or EU27)</label>
+            <select id="countrySelect">
+              <option value="All (US + EU)">All (US + EU27)</option>
+              <option value="United States">United States</option>
+              <option value="European Union">European Union (All 27)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="institutionInput">Institution (Optional)</label>
+            <input id="institutionInput" type="text" placeholder="e.g. MIT, Harvard, TU Munich, INRIA" />
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="searchBtn" class="btn btn-primary" type="button">Search</button>
+            <button id="bgAcademicJobBtn" class="btn btn-secondary" type="button" title="Run in background">Queue Job</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="role-chips">
+            <label class="chip"><input type="checkbox" class="role-cb" value="PhD Student" checked /> PhD Students</label>
+            <label class="chip"><input type="checkbox" class="role-cb" value="PhD Graduate in Academia" checked /> PhD Graduates in Academia</label>
+            <label class="chip"><input type="checkbox" class="role-cb" value="Research Scholar" checked /> Research Scholars</label>
+            <label class="chip"><input type="checkbox" id="onlyEmailCb" /> Only show rows with email</label>
+          </div>
+          <div class="examples">
+            <button class="example-btn acad-ex" data-field="machine learning" data-country="All (US + EU)" data-inst="">US+EU · Machine Learning</button>
+            <button class="example-btn acad-ex" data-field="mechanistic interpretability" data-country="United States" data-inst="MIT">MIT · Mech Interp</button>
+            <button class="example-btn acad-ex" data-field="computer vision" data-country="Germany" data-inst="TU Munich">TU Munich · Vision</button>
+            <button class="example-btn acad-ex" data-field="reinforcement learning" data-country="France" data-inst="INRIA">INRIA · RL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUSINESS SEARCH PANEL -->
+      <section id="businessPanel" class="panel hidden">
+        <div class="bot-prompt-row">
+          <div class="prompt-wrap">
+            <span class="prompt-prefix mono">&gt;_</span>
+            <input id="bizPrompt" class="prompt-input" type="text" placeholder="e.g. Find 100 founders of AI startups in California with publicly available business emails." />
+          </div>
+          <button id="askBizBotBtn" class="btn btn-cyan" type="button">Ask Business Bot</button>
+        </div>
+
+        <div class="biz-grid">
+          <div>
+            <label class="field-label" for="bizIndustryInput">Industry / Category (or custom)</label>
+            <input id="bizIndustryInput" list="bizCategoriesList" type="text" placeholder="e.g. Startups, SaaS and Technology, Healthcare" />
+            <datalist id="bizCategoriesList"></datalist>
+          </div>
+          <div>
+            <label class="field-label" for="bizSubcatInput">Subcategory / Niche</label>
+            <input id="bizSubcatInput" type="text" placeholder="e.g. AI, Fintech, Biotech, B2B" />
+          </div>
+          <div>
+            <label class="field-label" for="bizCountryInput">Country</label>
+            <input id="bizCountryInput" type="text" placeholder="e.g. United States, Germany, United Kingdom" />
+          </div>
+          <div>
+            <label class="field-label" for="bizStateInput">State / Region</label>
+            <input id="bizStateInput" type="text" placeholder="e.g. California, New York, Bavaria" />
+          </div>
+          <div>
+            <label class="field-label" for="bizCityInput">City</label>
+            <input id="bizCityInput" type="text" placeholder="e.g. San Francisco, Berlin, London" />
+          </div>
+          <div>
+            <label class="field-label" for="bizCompanyInput">Company Name or Domain</label>
+            <input id="bizCompanyInput" type="text" placeholder="e.g. Stripe, huggingface.co, OpenAI" />
+          </div>
+          <div>
+            <label class="field-label" for="bizSizeSelect">Company Size</label>
+            <select id="bizSizeSelect">
+              <option value="">Any Size</option>
+              <option value="1-10">1-10</option>
+              <option value="11-50">11-50</option>
+              <option value="51-200">51-200</option>
+              <option value="201-500">201-500</option>
+              <option value="501-1000">501-1000</option>
+              <option value="1000+">1000+</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="bizTitleInput">Job Title / Designation</label>
+            <input id="bizTitleInput" type="text" placeholder="e.g. Founder, CEO, CTO, VP Sales" />
+          </div>
+          <div>
+            <label class="field-label" for="bizKeywordsInput">Keywords</label>
+            <input id="bizKeywordsInput" type="text" placeholder="e.g. LLM, payments, robotics" />
+          </div>
+          <div>
+            <label class="field-label" for="bizLimitInput">Leads Required</label>
+            <input id="bizLimitInput" type="number" min="1" max="200" value="50" />
+          </div>
+          <div style="display:flex;align-items:center;padding-bottom:6px;">
+            <label class="chip" style="width:100%;"><input type="checkbox" id="bizOnlyEmailCb" /> Only with business email</label>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="bizSearchBtn" class="btn btn-primary" type="button" style="flex:1;">Search Leads</button>
+            <button id="bgBizJobBtn" class="btn btn-secondary" type="button" title="Run in background">Queue Job</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="examples">
+            <button class="example-btn biz-ex" data-prompt="Find 40 founders of AI startups in California">California · AI Founders</button>
+            <button class="example-btn biz-ex" data-prompt="Find 25 CTOs at SaaS companies in Berlin, Germany">Berlin · SaaS CTOs</button>
+            <button class="example-btn biz-ex" data-prompt="Find 30 leaders at healthcare biotech startups in Boston">Boston · Biotech Leaders</button>
+          </div>
+          <div id="capabilitiesHint" class="mono" style="font-size:11px;color:var(--ink-tertiary);"></div>
+        </div>
+      </section>
+
+      <!-- EMAIL VERIFIER BAR -->
+      <section class="verify-bar">
+        <span class="field-label" style="margin:0;">Verify Any Email</span>
+        <input id="verifyEmailInput" type="text" placeholder="Paste any academic or business email to check syntax, MX, SMTP & public records..." />
+        <button id="verifyEmailBtn" class="btn btn-secondary" type="button">Check Validity</button>
+        <span id="verifyEmailOut" class="verify-output mono"></span>
+      </section>
+
+      <!-- TELEMETRY & EXPORT BAR -->
+      <section class="telemetry-panel">
+        <div class="telemetry-top">
+          <div class="status-line">
+            <span id="pulseDot" class="pulse"></span>
+            <span id="statusText">Ready. Choose Academic or Business mode above and run a search.</span>
+          </div>
+          <div class="metrics-row mono">
+            <span>Found: <strong id="totalCount">0</strong></span>
+            <span>Emails: <strong id="emailCount" class="cyan">0</strong></span>
+            <span>Selected: <strong id="selectedCount">0</strong></span>
+          </div>
+          <div class="actions-group">
+            <button id="toggleLogsBtn" class="btn btn-secondary" type="button">Logs</button>
+            <button id="saveSelectedBtn" class="btn btn-secondary" type="button" disabled>Save Leads</button>
+            <button id="copyEmailsBtn" class="btn btn-cyan" type="button" disabled>Copy Emails</button>
+            <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled>CSV</button>
+            <button id="exportExcelBtn" class="btn btn-secondary" type="button" disabled>Excel</button>
+            <button id="exportJsonBtn" class="btn btn-secondary" type="button" disabled>JSON</button>
+          </div>
+        </div>
+        <div id="sourcesStrip" class="sources-strip mono"></div>
+        <div id="logDrawer" class="log-drawer mono"></div>
+      </section>
+
+      <!-- LOCAL QUICK FILTERS -->
+      <div class="quick-filter-bar">
+        <input id="quickFilterInput" type="text" placeholder="Filter loaded results by name, company/uni, email, location..." />
+        <div id="quickSegGroup" class="seg-group">
+          <button class="seg-btn active" data-filter="all" type="button">All Rows</button>
+          <button class="seg-btn" data-filter="has_email" type="button">Has Email</button>
+          <button class="seg-btn" data-filter="high_conf" type="button">High Confidence / MX</button>
+        </div>
       </div>
 
-      <div class="filters-grid">
-        <div>
-          <label class="field-label" for="fieldInput">Research Field / Topic</label>
-          <input id="fieldInput" type="text" placeholder="e.g. machine learning, CRISPR, robotics, quantum" />
-        </div>
-        <div>
-          <label class="field-label" for="countrySelect">Country (US or EU27)</label>
-          <select id="countrySelect">
-            <option value="All (US + EU)">All (US + EU27)</option>
-            <option value="United States">United States</option>
-            <option value="European Union">European Union (All 27)</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label" for="institutionInput">Institution (Optional)</label>
-          <input id="institutionInput" type="text" placeholder="e.g. MIT, Harvard, TU Munich, INRIA" />
-        </div>
-        <div>
-          <button id="searchBtn" class="btn btn-primary" type="button">Search Researchers</button>
-        </div>
-      </div>
-
-      <div class="controls-bar">
-        <div class="role-chips">
-          <label class="chip"><input type="checkbox" class="role-cb" value="PhD Student" checked /> PhD Students</label>
-          <label class="chip"><input type="checkbox" class="role-cb" value="PhD Graduate in Academia" checked /> PhD Graduates in Academia</label>
-          <label class="chip"><input type="checkbox" class="role-cb" value="Research Scholar" checked /> Research Scholars</label>
-          <label class="chip"><input type="checkbox" id="onlyEmailCb" /> Only show rows with email</label>
-        </div>
-
-        <div class="examples">
-          <button class="example-btn" data-field="machine learning" data-country="All (US + EU)" data-inst="">US+EU · Machine Learning (100+)</button>
-          <button class="example-btn" data-field="mechanistic interpretability" data-country="United States" data-inst="MIT">MIT · Mechanistic Interpretability</button>
-          <button class="example-btn" data-field="computer vision" data-country="Germany" data-inst="TU Munich">TU Munich · Computer Vision</button>
-          <button class="example-btn" data-field="reinforcement learning" data-country="France" data-inst="INRIA">INRIA · Reinforcement Learning</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="verify-bar">
-      <span class="field-label" style="margin:0;">Verify Any Email</span>
-      <input id="verifyEmailInput" type="text" placeholder="Paste any email to check syntax, MX, SMTP & public records..." />
-      <button id="verifyEmailBtn" class="btn btn-secondary" type="button">Check Validity</button>
-      <span id="verifyEmailOut" class="verify-output mono"></span>
-    </section>
-
-    <section class="telemetry-panel">
-      <div class="telemetry-top">
-        <div class="status-line">
-          <span id="pulseDot" class="pulse"></span>
-          <span id="statusText">Ready. Enter a research field, country, or institution—or ask the bot above.</span>
-        </div>
-        <div class="metrics-row mono">
-          <span>Found: <strong id="totalCount">0</strong></span>
-          <span>Verified Emails: <strong id="emailCount" class="cyan">0</strong></span>
-        </div>
-        <div class="actions-group">
-          <button id="toggleLogsBtn" class="btn btn-secondary" type="button">Logs</button>
-          <button id="copyEmailsBtn" class="btn btn-cyan" type="button" disabled>Copy All Emails</button>
-          <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled>Export CSV</button>
-          <button id="exportJsonBtn" class="btn btn-secondary" type="button" disabled>Export JSON</button>
-        </div>
-      </div>
-
-      <div id="sourcesStrip" class="sources-strip mono">
-        <span class="src-badge" data-src="orcid">ORCID: 0</span>
-        <span class="src-badge" data-src="arxiv">arXiv: 0</span>
-        <span class="src-badge" data-src="pubmed">PubMed: 0</span>
-        <span class="src-badge" data-src="openalex">OpenAlex: 0</span>
-        <span class="src-badge" data-src="oa_paper">OA Papers: 0</span>
-        <span class="src-badge" data-src="openreview">OpenReview: 0</span>
-        <span class="src-badge" data-src="europepmc">EuropePMC: 0</span>
-        <span class="src-badge" data-src="hal">HAL EU: 0</span>
-        <span class="src-badge" data-src="github">GitHub: 0</span>
-        <span class="src-badge" data-src="university_page">Uni Pages: 0</span>
-      </div>
-
-      <div id="logDrawer" class="log-drawer mono"></div>
-    </section>
-
-    <div class="quick-filter-bar">
-      <input id="quickFilterInput" type="text" placeholder="Filter loaded results by name, university, email, topic..." />
-      <div class="seg-group">
-        <button class="seg-btn active" data-filter="all" type="button">All Rows</button>
-        <button class="seg-btn" data-filter="has_email" type="button">Has Email</button>
-        <button class="seg-btn" data-filter="phd" type="button">PhD Students</button>
-        <button class="seg-btn" data-filter="scholar" type="button">Scholars</button>
-        <button class="seg-btn" data-filter="grad" type="button">PhD Grads</button>
-      </div>
+      <!-- RESULTS TABLE -->
+      <section class="table-wrap">
+        <table>
+          <thead id="resultsHead"></thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="10" class="empty-state">No search run yet. Switch between <strong>Academic Search</strong> and <strong>Business Search</strong> above.</td></tr>
+          </tbody>
+        </table>
+      </section>
     </div>
 
-    <section class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Current Role</th>
-            <th>Institution</th>
-            <th>Research Area</th>
-            <th>Academic Email</th>
-            <th>Source Page</th>
-          </tr>
-        </thead>
-        <tbody id="resultsBody">
-          <tr>
-            <td colspan="6" class="empty-state">
-              No search run yet. Click <strong>US+EU · Machine Learning (100+)</strong> or run any search above. Missing emails are always left blank.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+    <!-- VIEW: SAVED LEADS -->
+    <div id="viewLeads" class="hidden">
+      <section class="panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 style="font-size:15px;">Saved Leads</h2>
+          <div class="subtitle">Persisted contacts stored in your database (SQLite locally or PostgreSQL in cloud).</div>
+        </div>
+        <div class="actions-group">
+          <button id="refreshLeadsBtn" class="btn btn-secondary" type="button">Refresh</button>
+          <button id="exportLeadsCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+          <button id="exportLeadsExcelBtn" class="btn btn-secondary" type="button">Export Excel</button>
+        </div>
+      </section>
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Name</th>
+              <th>Role / Designation</th>
+              <th>Organization</th>
+              <th>Category</th>
+              <th>Email</th>
+              <th>Profile / Website</th>
+              <th>Location</th>
+              <th>Confidence</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="savedLeadsBody">
+            <tr><td colspan="10" class="empty-state">No saved leads yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- VIEW: HISTORY & BACKGROUND JOBS -->
+    <div id="viewJobs" class="hidden">
+      <section class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 style="font-size:15px;">Search History &amp; Background Jobs</h2>
+          <div class="subtitle">Click Load on any completed job or search to restore its results into the main table.</div>
+        </div>
+        <button id="refreshJobsBtn" class="btn btn-secondary" type="button">Refresh Jobs</button>
+      </section>
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Mode</th>
+              <th>Query Summary</th>
+              <th>Status</th>
+              <th>Results</th>
+              <th>Emails</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="jobsBody">
+            <tr><td colspan="8" class="empty-state">No jobs or search history yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">Account Login / Register</h2>
+        <button id="authCloseBtn" class="copy-mini" type="button">Close</button>
+      </div>
+      <div class="form-stack">
+        <div>
+          <label class="field-label" for="authName">Full Name (for Register)</label>
+          <input id="authName" type="text" placeholder="Jane Doe" />
+        </div>
+        <div>
+          <label class="field-label" for="authEmail">Email</label>
+          <input id="authEmail" type="email" placeholder="you@company.com" />
+        </div>
+        <div>
+          <label class="field-label" for="authPassword">Password (6+ chars)</label>
+          <input id="authPassword" type="password" placeholder="••••••••" />
+        </div>
+        <div id="authMsg" class="mono" style="font-size:11.5px;color:var(--yellow);"></div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button id="loginSubmitBtn" class="btn btn-primary" type="button" style="flex:1;">Sign In</button>
+          <button id="registerSubmitBtn" class="btn btn-cyan" type="button" style="flex:1;">Create Account</button>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary hidden" type="button">Sign Out (Return to Local Mode)</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const botPrompt = document.getElementById("botPrompt");
-    const askBotBtn = document.getElementById("askBotBtn");
-    const fieldInput = document.getElementById("fieldInput");
-    const countrySelect = document.getElementById("countrySelect");
-    const institutionInput = document.getElementById("institutionInput");
-    const onlyEmailCb = document.getElementById("onlyEmailCb");
-    const searchBtn = document.getElementById("searchBtn");
+    let currentMode = "academic"; // "academic" | "business"
+    let currentResults = [];
+    let savedLeadsCache = [];
+    let selectedIndices = new Set();
+    let activeQuickSeg = "all";
+    let authToken = localStorage.getItem("scholarscout_token") || "";
+    let currentUser = null;
+
+    const modeAcademicBtn = document.getElementById("modeAcademicBtn");
+    const modeBusinessBtn = document.getElementById("modeBusinessBtn");
+    const academicPanel = document.getElementById("academicPanel");
+    const businessPanel = document.getElementById("businessPanel");
+    const resultsHead = document.getElementById("resultsHead");
+    const resultsBody = document.getElementById("resultsBody");
+    const sourcesStrip = document.getElementById("sourcesStrip");
     const pulseDot = document.getElementById("pulseDot");
     const statusText = document.getElementById("statusText");
     const totalCount = document.getElementById("totalCount");
     const emailCount = document.getElementById("emailCount");
-    const resultsBody = document.getElementById("resultsBody");
+    const selectedCount = document.getElementById("selectedCount");
+    const saveSelectedBtn = document.getElementById("saveSelectedBtn");
     const copyEmailsBtn = document.getElementById("copyEmailsBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const exportExcelBtn = document.getElementById("exportExcelBtn");
     const exportJsonBtn = document.getElementById("exportJsonBtn");
-    const verifyEmailInput = document.getElementById("verifyEmailInput");
-    const verifyEmailBtn = document.getElementById("verifyEmailBtn");
-    const verifyEmailOut = document.getElementById("verifyEmailOut");
-    const toggleLogsBtn = document.getElementById("toggleLogsBtn");
     const logDrawer = document.getElementById("logDrawer");
     const quickFilterInput = document.getElementById("quickFilterInput");
+    const savedLeadsBadge = document.getElementById("savedLeadsBadge");
+    const authOpenBtn = document.getElementById("authOpenBtn");
+    const authModal = document.getElementById("authModal");
+    const authMsg = document.getElementById("authMsg");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    let currentResults = [];
-    let activeQuickSeg = "all";
+    function apiHeaders(extra = {}) {
+      const h = { ...extra };
+      if (authToken) h["Authorization"] = `Bearer ${authToken}`;
+      return h;
+    }
 
-    toggleLogsBtn.addEventListener("click", () => {
-      logDrawer.classList.toggle("open");
-    });
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function shortUrlLabel(u) {
+      if (!u) return "";
+      try {
+        const parsed = new URL(u);
+        return parsed.hostname + (parsed.pathname.length > 30 ? parsed.pathname.slice(0, 30) + "..." : parsed.pathname);
+      } catch {
+        return u.slice(0, 42);
+      }
+    }
 
     function appendLog(msg) {
       const div = document.createElement("div");
@@ -769,176 +760,219 @@
       logDrawer.scrollTop = logDrawer.scrollHeight;
     }
 
-    async function loadCountries() {
-      try {
-        const res = await fetch("/api/countries");
-        const data = await res.json();
-        for (const c of data.eu_countries || []) {
-          const opt = document.createElement("option");
-          opt.value = c;
-          opt.textContent = c + " (EU)";
-          countrySelect.appendChild(opt);
-        }
-      } catch (e) {}
+    document.getElementById("toggleLogsBtn").addEventListener("click", () => logDrawer.classList.toggle("open"));
+
+    // Navigation Views
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const v = tab.dataset.view;
+        document.getElementById("viewDiscover").classList.toggle("hidden", v !== "discover");
+        document.getElementById("viewLeads").classList.toggle("hidden", v !== "leads");
+        document.getElementById("viewJobs").classList.toggle("hidden", v !== "jobs");
+        if (v === "leads") loadSavedLeads();
+        if (v === "jobs") loadJobs();
+      });
+    });
+
+    // Mode Switching
+    function setMode(mode) {
+      currentMode = mode;
+      modeAcademicBtn.classList.toggle("active", mode === "academic");
+      modeBusinessBtn.classList.toggle("active", mode === "business");
+      academicPanel.classList.toggle("hidden", mode !== "academic");
+      businessPanel.classList.toggle("hidden", mode !== "business");
+      selectedIndices.clear();
+      currentResults = [];
+      renderResultsHead();
+      renderTable();
+      updateCounters();
+      renderSourceStrip([]);
+    }
+    modeAcademicBtn.addEventListener("click", () => setMode("academic"));
+    modeBusinessBtn.addEventListener("click", () => setMode("business"));
+
+    function renderResultsHead() {
+      if (currentMode === "business") {
+        resultsHead.innerHTML = `<tr>
+          <th><input id="selectAllCb" type="checkbox" /></th>
+          <th>Full Name</th>
+          <th>Designation</th>
+          <th>Company &amp; Category</th>
+          <th>Business Email</th>
+          <th>Profile &amp; Website</th>
+          <th>Location</th>
+          <th>Confidence</th>
+          <th>Source</th>
+        </tr>`;
+      } else {
+        resultsHead.innerHTML = `<tr>
+          <th><input id="selectAllCb" type="checkbox" /></th>
+          <th>Name</th>
+          <th>Current Role</th>
+          <th>Institution</th>
+          <th>Research Area</th>
+          <th>Academic Email</th>
+          <th>Source Page</th>
+        </tr>`;
+      }
+      const selAll = document.getElementById("selectAllCb");
+      if (selAll) {
+        selAll.addEventListener("change", (e) => {
+          selectedIndices.clear();
+          if (e.target.checked) {
+            getFilteredResultsWithIndex().forEach(({ idx }) => selectedIndices.add(idx));
+          }
+          renderTable();
+          updateCounters();
+        });
+      }
     }
 
-    function escapeHtml(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function roleBadgeClass(cat) {
-      if (cat === "PhD Student") return "phd";
-      if (cat === "Research Scholar") return "scholar";
-      return "";
-    }
-
-    function updateSourceStrip(items) {
+    function renderSourceStrip(items) {
       const counts = {};
       for (const r of items || []) {
-        const st = r.source_type || "openalex";
+        const st = r.source_type || "other";
         counts[st] = (counts[st] || 0) + 1;
       }
-      document.querySelectorAll(".src-badge").forEach(el => {
-        const key = el.getAttribute("data-src");
-        const label = el.textContent.split(":")[0];
-        const n = counts[key] || 0;
-        el.textContent = `${label}: ${n}`;
-        el.classList.toggle("hit", n > 0);
-      });
-    }
+      const keys = currentMode === "business"
+        ? [["yc_directory", "YC"], ["company_website", "Websites"], ["github", "GitHub"], ["hn_yc", "HN/Startup"], ["openalex_company", "OpenAlex"], ["hunter", "Hunter"], ["apollo", "Apollo"]]
+        : [["orcid", "ORCID"], ["arxiv", "arXiv"], ["pubmed", "PubMed"], ["openalex", "OpenAlex"], ["oa_paper", "OA Papers"], ["openreview", "OpenReview"], ["europepmc", "EuropePMC"], ["hal", "HAL EU"], ["github", "GitHub"], ["university_page", "Uni Pages"]];
 
-    function getFilteredResults() {
-      const q = quickFilterInput.value.trim().toLowerCase();
-      return currentResults.filter(r => {
-        if (activeQuickSeg === "has_email" && !(r.email && r.email.trim())) return false;
-        if (activeQuickSeg === "phd" && r.role_category !== "PhD Student") return false;
-        if (activeQuickSeg === "scholar" && r.role_category !== "Research Scholar") return false;
-        if (activeQuickSeg === "grad" && r.role_category !== "PhD Graduate in Academia") return false;
-        if (q) {
-          const hay = `${r.name} ${r.current_role} ${r.institution} ${r.country} ${r.research_area} ${r.email}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
-
-    function renderTable() {
-      const items = getFilteredResults();
-      if (items.length === 0) {
-        resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">No matching contacts for the current filters. Try broadening the topic, unchecking role/email filters, or picking another country.</td></tr>`;
-        return;
-      }
-
-      resultsBody.innerHTML = items.map(r => {
-        let verifyTag = "";
-        if (r.email) {
-          if (r.email_mx_valid === true) {
-            verifyTag = `<div class="verify-badge ok" title="${escapeHtml(r.email_detail || "")}">Valid · MX OK</div>`;
-          } else if (r.email_mx_valid === false) {
-            verifyTag = `<div class="verify-badge bad" title="${escapeHtml(r.email_detail || "")}">No MX</div>`;
-          }
-        }
-        const emailCell = r.email
-          ? `<div class="email-row"><a class="email-pill mono" href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a><button class="copy-mini" data-email="${escapeHtml(r.email)}" type="button">Copy</button></div>${verifyTag}`
-          : "";
-        const countryTag = r.country ? `<div style="font-size:11px;color:var(--ink-subtle);margin-top:2px;">${escapeHtml(r.country)}</div>` : "";
-        let shortUrl = r.source_url || "";
-        try {
-          const u = new URL(r.source_url);
-          shortUrl = u.hostname + (u.pathname.length > 36 ? u.pathname.slice(0, 36) + "..." : u.pathname);
-        } catch {}
-
-        return `<tr>
-          <td><div class="person-name">${escapeHtml(r.name)}</div></td>
-          <td>
-            <div>${escapeHtml(r.current_role)}</div>
-            <span class="role-badge ${roleBadgeClass(r.role_category)}">${escapeHtml(r.role_category)}</span>
-          </td>
-          <td><div>${escapeHtml(r.institution)}</div>${countryTag}</td>
-          <td>${escapeHtml(r.research_area)}</td>
-          <td>${emailCell}</td>
-          <td>
-            <a class="source-link mono" href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(shortUrl)}</a>
-            <div><span class="source-tag mono">${escapeHtml(r.source_type || "")}</span></div>
-          </td>
-        </tr>`;
+      sourcesStrip.innerHTML = keys.map(([k, lbl]) => {
+        const n = counts[k] || 0;
+        return `<span class="src-badge ${n > 0 ? "hit" : ""}">${lbl}: ${n}</span>`;
       }).join("");
     }
 
-    function setResults(items) {
-      currentResults = items || [];
-      const withEmails = currentResults.filter(r => r.email && r.email.trim().length > 0);
-      totalCount.textContent = currentResults.length;
-      emailCount.textContent = withEmails.length;
-      copyEmailsBtn.disabled = withEmails.length === 0;
-      exportCsvBtn.disabled = currentResults.length === 0;
-      exportJsonBtn.disabled = currentResults.length === 0;
-      updateSourceStrip(currentResults);
-      renderTable();
+    function getFilteredResultsWithIndex() {
+      const q = quickFilterInput.value.trim().toLowerCase();
+      const out = [];
+      currentResults.forEach((r, idx) => {
+        const emailVal = currentMode === "business" ? (r.business_email || "") : (r.email || "");
+        if (activeQuickSeg === "has_email" && !emailVal.trim()) return;
+        if (activeQuickSeg === "high_conf") {
+          if (currentMode === "business" && r.confidence !== "High") return;
+          if (currentMode === "academic" && !r.email_mx_valid) return;
+        }
+        if (q) {
+          const hay = JSON.stringify(r).toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        out.push({ r, idx });
+      });
+      return out;
     }
 
-    quickFilterInput.addEventListener("input", renderTable);
-    document.querySelectorAll(".seg-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeQuickSeg = btn.getAttribute("data-filter") || "all";
-        renderTable();
-      });
+    function updateCounters() {
+      const emCnt = currentResults.filter(r => (currentMode === "business" ? r.business_email : r.email)).length;
+      totalCount.textContent = currentResults.length;
+      emailCount.textContent = emCnt;
+      selectedCount.textContent = selectedIndices.size;
+      copyEmailsBtn.disabled = emCnt === 0;
+      exportCsvBtn.disabled = currentResults.length === 0;
+      exportExcelBtn.disabled = currentResults.length === 0;
+      exportJsonBtn.disabled = currentResults.length === 0;
+      saveSelectedBtn.disabled = currentResults.length === 0;
+    }
+
+    function renderTable() {
+      const rows = getFilteredResultsWithIndex();
+      if (rows.length === 0) {
+        resultsBody.innerHTML = `<tr><td colspan="10" class="empty-state">No matching contacts for the current view.</td></tr>`;
+        return;
+      }
+
+      if (currentMode === "business") {
+        resultsBody.innerHTML = rows.map(({ r, idx }) => {
+          const chk = selectedIndices.has(idx) ? "checked" : "";
+          const verifyTag = r.business_email
+            ? (r.email_mx_valid ? `<div class="verify-badge ok" title="${escapeHtml(r.email_detail)}">Valid · MX OK</div>` : `<div class="verify-badge bad">Unverified</div>`)
+            : "";
+          const emailCell = r.business_email
+            ? `<div class="email-row"><a class="email-pill mono" href="mailto:${escapeHtml(r.business_email)}">${escapeHtml(r.business_email)}</a><button class="copy-mini" data-email="${escapeHtml(r.business_email)}" type="button">Copy</button></div>${verifyTag}`
+            : "";
+          const profLink = r.profile_url ? `<div><a class="source-link mono" href="${escapeHtml(r.profile_url)}" target="_blank" rel="noopener">Profile</a></div>` : "";
+          const webLink = r.company_website ? `<div><a class="source-link mono" href="${escapeHtml(r.company_website)}" target="_blank" rel="noopener">${escapeHtml(shortUrlLabel(r.company_website))}</a></div>` : "";
+          const confCls = r.confidence === "High" ? "high" : (r.confidence === "Medium" ? "medium" : "");
+          return `<tr>
+            <td><input type="checkbox" class="row-cb" data-idx="${idx}" ${chk} /></td>
+            <td><div class="person-name">${escapeHtml(r.full_name)}</div></td>
+            <td>${escapeHtml(r.designation)}</td>
+            <td><div>${escapeHtml(r.company_name)}</div><div class="role-badge">${escapeHtml(r.business_category)}</div></td>
+            <td>${emailCell}</td>
+            <td>${profLink}${webLink}</td>
+            <td>${escapeHtml(r.location)}</td>
+            <td><span class="role-badge ${confCls}">${escapeHtml(r.confidence)} (${Math.round((r.confidence_score || 0)*100)}%)</span></td>
+            <td><a class="source-link mono" href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener">${escapeHtml(shortUrlLabel(r.source_url))}</a><div><span class="source-tag mono">${escapeHtml(r.source_type)}</span></div></td>
+          </tr>`;
+        }).join("");
+      } else {
+        resultsBody.innerHTML = rows.map(({ r, idx }) => {
+          const chk = selectedIndices.has(idx) ? "checked" : "";
+          const verifyTag = r.email
+            ? (r.email_mx_valid === true ? `<div class="verify-badge ok" title="${escapeHtml(r.email_detail)}">Valid · MX OK</div>` : (r.email_mx_valid === false ? `<div class="verify-badge bad">No MX</div>` : ""))
+            : "";
+          const emailCell = r.email
+            ? `<div class="email-row"><a class="email-pill mono" href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a><button class="copy-mini" data-email="${escapeHtml(r.email)}" type="button">Copy</button></div>${verifyTag}`
+            : "";
+          const roleCls = r.role_category === "PhD Student" ? "phd" : (r.role_category === "Research Scholar" ? "scholar" : "");
+          return `<tr>
+            <td><input type="checkbox" class="row-cb" data-idx="${idx}" ${chk} /></td>
+            <td><div class="person-name">${escapeHtml(r.name)}</div></td>
+            <td><div>${escapeHtml(r.current_role)}</div><span class="role-badge ${roleCls}">${escapeHtml(r.role_category)}</span></td>
+            <td><div>${escapeHtml(r.institution)}</div><div style="font-size:11px;color:var(--ink-subtle);">${escapeHtml(r.country)}</div></td>
+            <td>${escapeHtml(r.research_area)}</td>
+            <td>${emailCell}</td>
+            <td><a class="source-link mono" href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener">${escapeHtml(shortUrlLabel(r.source_url))}</a><div><span class="source-tag mono">${escapeHtml(r.source_type)}</span></div></td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    resultsBody.addEventListener("change", (e) => {
+      if (e.target.classList.contains("row-cb")) {
+        const idx = Number(e.target.dataset.idx);
+        if (e.target.checked) selectedIndices.add(idx);
+        else selectedIndices.delete(idx);
+        updateCounters();
+      }
     });
 
     resultsBody.addEventListener("click", async (e) => {
       const btn = e.target.closest(".copy-mini");
-      if (!btn) return;
-      const email = btn.getAttribute("data-email");
-      if (!email) return;
-      await navigator.clipboard.writeText(email);
+      if (!btn || !btn.dataset.email) return;
+      await navigator.clipboard.writeText(btn.dataset.email);
       btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+      setTimeout(() => { btn.textContent = "Copy"; }, 1100);
     });
 
-    async function runBotSearch() {
-      const roles = Array.from(document.querySelectorAll(".role-cb:checked")).map(cb => cb.value);
-      const payload = {
-        research_field: fieldInput.value.trim(),
-        country: countrySelect.value,
-        institution: institutionInput.value.trim(),
-        roles: roles.length ? roles : ["PhD Student", "PhD Graduate in Academia", "Research Scholar"],
-        only_with_email: onlyEmailCb.checked,
-        max_results: 200
-      };
+    quickFilterInput.addEventListener("input", renderTable);
+    document.querySelectorAll(".seg-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeQuickSeg = b.dataset.filter || "all";
+        renderTable();
+      });
+    });
 
-      if (!payload.research_field && !payload.institution) {
-        statusText.textContent = "Enter a research field or an institution name first.";
-        return;
-      }
-
-      searchBtn.disabled = true;
-      askBotBtn.disabled = true;
-      logDrawer.innerHTML = "";
+    async function streamSearch(endpoint, payload) {
       pulseDot.className = "pulse active";
-      statusText.textContent = "Launching deep discovery across 9 academic & web sources...";
-      appendLog(`Query: field="${payload.research_field}" country="${payload.country}" institution="${payload.institution}"`);
-
+      statusText.textContent = "Starting discovery...";
+      logDrawer.innerHTML = "";
+      selectedIndices.clear();
       try {
-        const response = await fetch("/api/search/stream", {
+        const response = await fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload)
         });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status} from server`);
-        }
-
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
-
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -953,138 +987,414 @@
               statusText.textContent = evt.message;
               appendLog(evt.message);
             } else if (evt.type === "result") {
-              setResults(evt.results);
+              currentResults = evt.results || [];
+              renderResultsHead();
+              renderSourceStrip(currentResults);
+              renderTable();
+              updateCounters();
               pulseDot.className = "pulse done";
-              statusText.textContent = `Completed: ${evt.count} researchers (${evt.with_email_count} with publicly listed emails).`;
-              appendLog(`Finished: ${evt.count} rows, ${evt.with_email_count} verified emails.`);
+              statusText.textContent = `Completed: ${evt.count} contacts (${evt.with_email_count} with public emails).`;
             } else if (evt.type === "error") {
               pulseDot.className = "pulse error";
               statusText.textContent = "Error: " + evt.message;
-              appendLog("ERROR: " + evt.message);
             }
           }
         }
       } catch (err) {
         pulseDot.className = "pulse error";
         statusText.textContent = "Search failed: " + err.message;
-        appendLog("ERROR: " + err.message);
-      } finally {
-        searchBtn.disabled = false;
-        askBotBtn.disabled = false;
       }
     }
 
-    askBotBtn.addEventListener("click", async () => {
-      const prompt = botPrompt.value.trim();
+    function buildAcademicPayload() {
+      const roles = Array.from(document.querySelectorAll(".role-cb:checked")).map(cb => cb.value);
+      return {
+        research_field: document.getElementById("fieldInput").value.trim(),
+        country: document.getElementById("countrySelect").value,
+        institution: document.getElementById("institutionInput").value.trim(),
+        roles: roles.length ? roles : ["PhD Student", "PhD Graduate in Academia", "Research Scholar"],
+        only_with_email: document.getElementById("onlyEmailCb").checked,
+        max_results: 200
+      };
+    }
+
+    function buildBusinessPayload() {
+      return {
+        industry: document.getElementById("bizIndustryInput").value.trim(),
+        subcategory: document.getElementById("bizSubcatInput").value.trim(),
+        country: document.getElementById("bizCountryInput").value.trim(),
+        state: document.getElementById("bizStateInput").value.trim(),
+        city: document.getElementById("bizCityInput").value.trim(),
+        company_name: document.getElementById("bizCompanyInput").value.trim(),
+        company_size: document.getElementById("bizSizeSelect").value,
+        job_title: document.getElementById("bizTitleInput").value.trim(),
+        keywords: document.getElementById("bizKeywordsInput").value.trim(),
+        limit: Math.min(Math.max(Number(document.getElementById("bizLimitInput").value) || 50, 1), 200),
+        only_with_email: document.getElementById("bizOnlyEmailCb").checked
+      };
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", () => streamSearch("/api/search/stream", buildAcademicPayload()));
+    document.getElementById("bizSearchBtn").addEventListener("click", () => streamSearch("/api/business/search/stream", buildBusinessPayload()));
+
+    document.getElementById("askBotBtn").addEventListener("click", async () => {
+      const prompt = document.getElementById("botPrompt").value.trim();
       if (!prompt) return;
       const res = await fetch("/api/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, only_with_email: onlyEmailCb.checked })
+        body: JSON.stringify({ prompt, only_with_email: document.getElementById("onlyEmailCb").checked })
       });
       const parsed = await res.json();
-      fieldInput.value = parsed.research_field || "";
-      institutionInput.value = parsed.institution || "";
-      const opts = Array.from(countrySelect.options).map(o => o.value);
-      if (opts.includes(parsed.country)) {
-        countrySelect.value = parsed.country;
-      } else if (parsed.country) {
-        const custom = document.createElement("option");
-        custom.value = parsed.country;
-        custom.textContent = parsed.country;
-        countrySelect.appendChild(custom);
-        countrySelect.value = parsed.country;
-      } else {
-        countrySelect.value = "All (US + EU)";
+      document.getElementById("fieldInput").value = parsed.research_field || "";
+      document.getElementById("institutionInput").value = parsed.institution || "";
+      const sel = document.getElementById("countrySelect");
+      const opts = Array.from(sel.options).map(o => o.value);
+      if (opts.includes(parsed.country)) sel.value = parsed.country;
+      await streamSearch("/api/search/stream", buildAcademicPayload());
+    });
+
+    async function runBizPrompt(promptText) {
+      const res = await fetch("/api/business/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText, only_with_email: document.getElementById("bizOnlyEmailCb").checked })
+      });
+      const p = await res.json();
+      document.getElementById("bizIndustryInput").value = p.industry || "";
+      document.getElementById("bizSubcatInput").value = p.subcategory || "";
+      document.getElementById("bizCountryInput").value = p.country || "";
+      document.getElementById("bizStateInput").value = p.state || "";
+      document.getElementById("bizCityInput").value = p.city || "";
+      document.getElementById("bizCompanyInput").value = p.company_name || "";
+      document.getElementById("bizTitleInput").value = p.job_title || "";
+      document.getElementById("bizKeywordsInput").value = p.keywords || "";
+      document.getElementById("bizLimitInput").value = p.limit || 50;
+      if (p.only_with_email) document.getElementById("bizOnlyEmailCb").checked = true;
+      await streamSearch("/api/business/search/stream", buildBusinessPayload());
+    }
+
+    document.getElementById("askBizBotBtn").addEventListener("click", () => {
+      const p = document.getElementById("bizPrompt").value.trim();
+      if (p) runBizPrompt(p);
+    });
+
+    document.querySelectorAll(".acad-ex").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("fieldInput").value = b.dataset.field || "";
+      document.getElementById("countrySelect").value = b.dataset.country || "All (US + EU)";
+      document.getElementById("institutionInput").value = b.dataset.inst || "";
+      streamSearch("/api/search/stream", buildAcademicPayload());
+    }));
+    document.querySelectorAll(".biz-ex").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("bizPrompt").value = b.dataset.prompt || "";
+      runBizPrompt(b.dataset.prompt || "");
+    }));
+
+    // Queue background jobs
+    async function queueJob(mode) {
+      const body = mode === "business"
+        ? { mode: "business", business_query: buildBusinessPayload() }
+        : { mode: "academic", academic_query: buildAcademicPayload() };
+      const res = await fetch("/api/jobs", {
+        method: "POST",
+        headers: apiHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(body)
+      });
+      const d = await res.json();
+      statusText.textContent = `Queued background job ${d.id} (${d.summary}). View it under History & Background Jobs.`;
+    }
+    document.getElementById("bgAcademicJobBtn").addEventListener("click", () => queueJob("academic"));
+    document.getElementById("bgBizJobBtn").addEventListener("click", () => queueJob("business"));
+
+    // Selection-aware exports & save
+    function getTargetExportItems() {
+      if (selectedIndices.size > 0) {
+        return Array.from(selectedIndices).sort((a, b) => a - b).map(i => currentResults[i]).filter(Boolean);
       }
-      document.querySelectorAll(".role-cb").forEach(cb => {
-        cb.checked = (parsed.roles || []).includes(cb.value);
-      });
-      await runBotSearch();
-    });
-
-    botPrompt.addEventListener("keydown", (e) => { if (e.key === "Enter") askBotBtn.click(); });
-    searchBtn.addEventListener("click", runBotSearch);
-    fieldInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runBotSearch(); });
-    institutionInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runBotSearch(); });
-
-    document.querySelectorAll(".example-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        fieldInput.value = btn.dataset.field || "";
-        countrySelect.value = btn.dataset.country || "All (US + EU)";
-        institutionInput.value = btn.dataset.inst || "";
-        runBotSearch();
-      });
-    });
+      return getFilteredResultsWithIndex().map(x => x.r);
+    }
 
     copyEmailsBtn.addEventListener("click", async () => {
-      const emails = getFilteredResults().map(r => r.email).filter(Boolean);
+      const items = getTargetExportItems();
+      const emails = items.map(r => currentMode === "business" ? r.business_email : r.email).filter(Boolean);
       if (!emails.length) return;
       await navigator.clipboard.writeText(emails.join(", "));
       const prev = copyEmailsBtn.textContent;
       copyEmailsBtn.textContent = `Copied ${emails.length}`;
-      setTimeout(() => { copyEmailsBtn.textContent = prev; }, 1400);
+      setTimeout(() => { copyEmailsBtn.textContent = prev; }, 1200);
     });
 
-    exportCsvBtn.addEventListener("click", async () => {
-      const items = getFilteredResults();
-      if (!items.length) return;
-      const res = await fetch("/api/export/csv", {
+    async function downloadFile(endpoint, filename, mode, items) {
+      const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ results: items })
+        headers: apiHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ mode, results: items })
       });
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "academic_contacts.csv";
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
-    });
+    }
 
+    exportCsvBtn.addEventListener("click", () => {
+      const items = getTargetExportItems();
+      if (items.length) downloadFile("/api/export/csv/universal", `${currentMode}_contacts.csv`, currentMode, items);
+    });
+    exportExcelBtn.addEventListener("click", () => {
+      const items = getTargetExportItems();
+      if (items.length) downloadFile("/api/export/excel", `${currentMode}_contacts.xlsx`, currentMode, items);
+    });
     exportJsonBtn.addEventListener("click", () => {
-      const items = getFilteredResults();
+      const items = getTargetExportItems();
       if (!items.length) return;
       const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "academic_contacts.json";
-      a.click();
+      a.href = url; a.download = `${currentMode}_contacts.json`; a.click();
       URL.revokeObjectURL(url);
     });
 
-    verifyEmailBtn.addEventListener("click", async () => {
-      const addr = verifyEmailInput.value.trim();
+    saveSelectedBtn.addEventListener("click", async () => {
+      const items = getTargetExportItems();
+      if (!items.length) return;
+      const leads = items.map(r => currentMode === "business" ? ({
+        mode: "business",
+        name: r.full_name,
+        designation: r.designation,
+        organization: r.company_name,
+        category: r.business_category,
+        email: r.business_email,
+        email_status: r.email_status,
+        profile_url: r.profile_url,
+        website: r.company_website,
+        location: r.location,
+        source_url: r.source_url,
+        confidence: r.confidence,
+        confidence_score: r.confidence_score || 0,
+        raw_json: r
+      }) : ({
+        mode: "academic",
+        name: r.name,
+        designation: r.current_role,
+        organization: r.institution,
+        category: r.research_area,
+        email: r.email,
+        email_status: r.email_status,
+        profile_url: r.source_url,
+        website: "",
+        location: r.country,
+        source_url: r.source_url,
+        confidence: r.email_mx_valid ? "High" : "Medium",
+        confidence_score: r.email_mx_valid ? 0.9 : 0.5,
+        raw_json: r
+      }));
+      const res = await fetch("/api/leads/bulk", {
+        method: "POST",
+        headers: apiHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ leads })
+      });
+      const d = await res.json();
+      statusText.textContent = `Saved ${d.saved_count} new leads to your workspace.`;
+      loadSavedLeads();
+    });
+
+    // Saved Leads & Jobs loaders
+    async function loadSavedLeads() {
+      const res = await fetch("/api/leads", { headers: apiHeaders() });
+      if (!res.ok) return;
+      const d = await res.json();
+      savedLeadsCache = d.leads || [];
+      savedLeadsBadge.textContent = savedLeadsCache.length;
+      const body = document.getElementById("savedLeadsBody");
+      if (!savedLeadsCache.length) {
+        body.innerHTML = `<tr><td colspan="10" class="empty-state">No saved leads yet. Select rows in Discover and click Save Leads.</td></tr>`;
+        return;
+      }
+      body.innerHTML = savedLeadsCache.map(l => `<tr>
+        <td><span class="role-badge">${escapeHtml(l.mode)}</span></td>
+        <td><div class="person-name">${escapeHtml(l.name)}</div></td>
+        <td>${escapeHtml(l.designation)}</td>
+        <td>${escapeHtml(l.organization)}</td>
+        <td>${escapeHtml(l.category)}</td>
+        <td>${l.email ? `<a class="email-pill mono" href="mailto:${escapeHtml(l.email)}">${escapeHtml(l.email)}</a>` : ""}</td>
+        <td>${l.website ? `<a class="source-link mono" href="${escapeHtml(l.website)}" target="_blank">${escapeHtml(shortUrlLabel(l.website))}</a>` : (l.profile_url ? `<a class="source-link mono" href="${escapeHtml(l.profile_url)}" target="_blank">Profile</a>` : "")}</td>
+        <td>${escapeHtml(l.location)}</td>
+        <td>${escapeHtml(l.confidence)}</td>
+        <td><button class="copy-mini del-lead-btn" data-id="${l.id}" type="button">Delete</button></td>
+      </tr>`).join("");
+    }
+
+    document.getElementById("savedLeadsBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".del-lead-btn");
+      if (!btn) return;
+      await fetch(`/api/leads/${btn.dataset.id}`, { method: "DELETE", headers: apiHeaders() });
+      loadSavedLeads();
+    });
+    document.getElementById("refreshLeadsBtn").addEventListener("click", loadSavedLeads);
+    document.getElementById("exportLeadsCsvBtn").addEventListener("click", () => {
+      if (savedLeadsCache.length) downloadFile("/api/export/csv/universal", "saved_leads.csv", "business", savedLeadsCache);
+    });
+    document.getElementById("exportLeadsExcelBtn").addEventListener("click", () => {
+      if (savedLeadsCache.length) downloadFile("/api/export/excel", "saved_leads.xlsx", "business", savedLeadsCache);
+    });
+
+    async function loadJobs() {
+      const res = await fetch("/api/jobs", { headers: apiHeaders() });
+      if (!res.ok) return;
+      const d = await res.json();
+      const items = d.items || [];
+      const body = document.getElementById("jobsBody");
+      if (!items.length) {
+        body.innerHTML = `<tr><td colspan="8" class="empty-state">No search history or background jobs yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = items.map(j => `<tr>
+        <td class="mono">${escapeHtml(j.id)}</td>
+        <td><span class="role-badge">${escapeHtml(j.mode)}</span></td>
+        <td>${escapeHtml(j.summary)}</td>
+        <td><span class="role-badge ${j.status === "completed" ? "phd" : "scholar"}">${escapeHtml(j.status)}</span></td>
+        <td class="mono">${j.total_found}</td>
+        <td class="mono">${j.with_email_count}</td>
+        <td class="mono" style="font-size:11px;">${escapeHtml((j.created_at || "").slice(0, 19).replace("T", " "))}</td>
+        <td>${j.status === "completed" ? `<button class="copy-mini load-job-btn" data-id="${escapeHtml(j.id)}" type="button">Load</button>` : escapeHtml(j.progress_message)}</td>
+      </tr>`).join("");
+    }
+    document.getElementById("refreshJobsBtn").addEventListener("click", loadJobs);
+    document.getElementById("jobsBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".load-job-btn");
+      if (!btn) return;
+      const res = await fetch(`/api/jobs/${btn.dataset.id}`, { headers: apiHeaders() });
+      if (!res.ok) return;
+      const job = await res.json();
+      setMode(job.mode || "academic");
+      currentResults = job.results || [];
+      renderResultsHead();
+      renderSourceStrip(currentResults);
+      renderTable();
+      updateCounters();
+      statusText.textContent = `Loaded job ${job.id}: ${currentResults.length} results.`;
+      document.querySelector('.nav-tab[data-view="discover"]').click();
+    });
+
+    // Email Verifier
+    document.getElementById("verifyEmailBtn").addEventListener("click", async () => {
+      const addr = document.getElementById("verifyEmailInput").value.trim();
+      const out = document.getElementById("verifyEmailOut");
       if (!addr) return;
-      verifyEmailOut.textContent = "Checking DNS MX, SMTP & public academic records...";
-      verifyEmailOut.style.color = "var(--ink-muted)";
+      out.textContent = "Checking DNS MX, SMTP & public records...";
+      out.style.color = "var(--ink-muted)";
       try {
         const res = await fetch("/api/verify-email", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ email: addr, check_smtp: true })
         });
         const d = await res.json();
         if (d.status === "verified_mailbox" || d.status === "verified_public_and_mx") {
-          verifyEmailOut.textContent = `[VERIFIED] ${d.detail}`;
-          verifyEmailOut.style.color = "#7ee797";
+          out.textContent = `[VERIFIED] ${d.detail}`;
+          out.style.color = "#7ee797";
         } else if (d.status === "unconfirmed_mailbox") {
-          verifyEmailOut.textContent = `[UNCONFIRMED MAILBOX] ${d.detail}`;
-          verifyEmailOut.style.color = "#FFE600";
+          out.textContent = `[UNCONFIRMED MAILBOX] ${d.detail}`;
+          out.style.color = "#FFE600";
         } else {
-          verifyEmailOut.textContent = `[INVALID] ${d.detail}`;
-          verifyEmailOut.style.color = "#ff9e9e";
+          out.textContent = `[INVALID] ${d.detail}`;
+          out.style.color = "#ff9e9e";
         }
       } catch (e) {
-        verifyEmailOut.textContent = "Verification failed: " + e.message;
-        verifyEmailOut.style.color = "#ff9e9e";
+        out.textContent = "Error: " + e.message;
       }
     });
-    verifyEmailInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyEmailBtn.click(); });
 
-    loadCountries();
+    // Auth Modal & Session
+    authOpenBtn.addEventListener("click", () => authModal.classList.remove("hidden"));
+    document.getElementById("authCloseBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+
+    async function refreshUserSession() {
+      if (!authToken) {
+        currentUser = null;
+        authOpenBtn.textContent = "Local Mode · Sign In";
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+      const res = await fetch("/api/auth/me", { headers: apiHeaders() });
+      if (res.ok) {
+        currentUser = await res.json();
+        authOpenBtn.textContent = `${currentUser.email}`;
+        logoutBtn.classList.remove("hidden");
+      } else {
+        authToken = "";
+        localStorage.removeItem("scholarscout_token");
+        authOpenBtn.textContent = "Local Mode · Sign In";
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    async function submitAuth(endpoint) {
+      authMsg.textContent = "";
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const full_name = document.getElementById("authName").value.trim();
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, full_name })
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        authMsg.textContent = d.detail || "Authentication failed";
+        return;
+      }
+      authToken = d.access_token;
+      localStorage.setItem("scholarscout_token", authToken);
+      await refreshUserSession();
+      authModal.classList.add("hidden");
+      loadSavedLeads();
+      loadJobs();
+    }
+    document.getElementById("loginSubmitBtn").addEventListener("click", () => submitAuth("/api/auth/login"));
+    document.getElementById("registerSubmitBtn").addEventListener("click", () => submitAuth("/api/auth/register"));
+    logoutBtn.addEventListener("click", () => {
+      authToken = "";
+      localStorage.removeItem("scholarscout_token");
+      refreshUserSession();
+      authModal.classList.add("hidden");
+      loadSavedLeads();
+    });
+
+    // Init
+    async function initApp() {
+      renderResultsHead();
+      renderSourceStrip([]);
+      try {
+        const [cRes, capRes] = await Promise.all([fetch("/api/countries"), fetch("/api/config/capabilities")]);
+        if (cRes.ok) {
+          const cd = await cRes.json();
+          const sel = document.getElementById("countrySelect");
+          for (const c of cd.eu_countries || []) {
+            const opt = document.createElement("option");
+            opt.value = c; opt.textContent = c + " (EU)";
+            sel.appendChild(opt);
+          }
+        }
+        if (capRes.ok) {
+          const cap = await capRes.json();
+          const dl = document.getElementById("bizCategoriesList");
+          for (const cat of cap.business_categories || []) {
+            const opt = document.createElement("option");
+            opt.value = cat; dl.appendChild(opt);
+          }
+          const paid = (cap.optional_paid_providers || []).length
+            ? `Optional APIs active: ${cap.optional_paid_providers.join(", ")}`
+            : `Free discovery mode (DB: ${cap.database_backend})`;
+          document.getElementById("capabilitiesHint").textContent = paid;
+        }
+      } catch {}
+      await refreshUserSession();
+      loadSavedLeads();
+    }
+
+    initApp();
   </script>
 </body>
 </html>

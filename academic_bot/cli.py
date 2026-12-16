@@ -12,7 +12,11 @@ from rich.console import Console
 from rich.table import Table
 import uvicorn
 
+from academic_bot.business.engine import run_business_search
+from academic_bot.business.models import BusinessSearchRequest
+from academic_bot.business.query_parser import parse_business_query
 from academic_bot.engine import run_search
+from academic_bot.exports import build_csv_bytes, build_excel_bytes
 from academic_bot.models import ALL_ROLES, SearchRequest
 from academic_bot.query_parser import parse_natural_query
 from academic_bot.verifier import verify_email
@@ -134,6 +138,68 @@ def _find_available_port(host: str, preferred_port: int) -> int:
         if not _is_port_in_use(host, candidate):
             return candidate
     return preferred_port
+
+
+@cli.command()
+def business(
+    industry: str = typer.Option("", "--industry", "-i", help="Business category e.g. Startups, SaaS and Technology"),
+    subcategory: str = typer.Option("", "--subcategory", "-s", help="Subcategory e.g. AI, Fintech"),
+    country: str = typer.Option("", "--country", "-c", help="Country"),
+    state: str = typer.Option("", "--state", help="State or region"),
+    city: str = typer.Option("", "--city", help="City"),
+    company: str = typer.Option("", "--company", help="Company name or domain"),
+    title: str = typer.Option("", "--title", "-t", help="Job title e.g. Founder, CEO, CTO"),
+    keywords: str = typer.Option("", "--keywords", "-k", help="Keywords"),
+    prompt: str = typer.Option("", "--prompt", "-p", help="Natural-language B2B query"),
+    only_with_email: bool = typer.Option(False, "--only-email", help="Only include leads with public email"),
+    limit: int = typer.Option(50, "--limit", "-n", help="Max leads"),
+    csv_out: Path | None = typer.Option(None, "--csv", help="Optional CSV output path"),
+    xlsx_out: Path | None = typer.Option(None, "--xlsx", help="Optional Excel output path"),
+) -> None:
+    """Search for B2B business contacts and founders."""
+    if prompt.strip():
+        req = parse_business_query(prompt)
+        if only_with_email:
+            req.only_with_email = True
+        req.limit = limit
+    else:
+        req = BusinessSearchRequest(
+            industry=industry,
+            subcategory=subcategory,
+            country=country,
+            state=state,
+            city=city,
+            company_name=company,
+            job_title=title,
+            keywords=keywords,
+            limit=limit,
+            only_with_email=only_with_email,
+        )
+
+    async def _log(msg: str) -> None:
+        console.print(f"[dim]{msg}[/dim]")
+
+    results = asyncio.run(run_business_search(req, progress_cb=_log))
+    table = Table(title=f"Business Leads ({len(results)} found, {sum(1 for r in results if r.business_email)} with email)")
+    table.add_column("Full Name", style="bold white")
+    table.add_column("Designation", style="cyan")
+    table.add_column("Company")
+    table.add_column("Business Email", style="green")
+    table.add_column("Confidence")
+    table.add_column("Location")
+    table.add_column("Source URL", style="blue")
+
+    for r in results:
+        table.add_row(r.full_name, r.designation, r.company_name, r.business_email, r.confidence, r.location, r.source_url)
+    console.print(table)
+
+    dumped = [r.model_dump() for r in results]
+    if csv_out:
+        csv_out.write_bytes(build_csv_bytes("business", dumped))
+        console.print(f"Saved CSV -> {csv_out}")
+    if xlsx_out:
+        xlsx_out.write_bytes(build_excel_bytes("business", dumped))
+        console.print(f"Saved Excel -> {xlsx_out}")
 
 
 @cli.command()
