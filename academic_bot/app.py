@@ -156,6 +156,7 @@ def _save_completed_job(
 
 
 @app.get("/", response_class=HTMLResponse)
+@app.get("/workspace", response_class=HTMLResponse)
 async def index() -> HTMLResponse:
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     return HTMLResponse(content=html)
