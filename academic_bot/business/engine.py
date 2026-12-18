@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Awaitable, Callable
 from urllib.parse import urlparse
 import httpx
@@ -17,6 +18,7 @@ from academic_bot.business.sources.yc_directory import search_yc_companies_and_f
 from academic_bot.extractors import extract_academic_emails, match_email_to_author
 from academic_bot.geo import normalize_country_filter
 from academic_bot.sources.web_discovery import fetch_html
+from academic_bot.telemetry import emit_pipeline_event
 from academic_bot.verifier import verify_email
 
 ProgressCallback = Callable[[str], Awaitable[None] | None]
@@ -113,6 +115,26 @@ def _country_code_from_input(country: str) -> str:
     return codes[0] if len(codes) == 1 else ""
 
 
+async def _track_biz_source(source_id: str, label: str, coro, timeout_s: float = 16.0):
+    t0 = time.perf_counter()
+    await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "running", "count": 0})
+    try:
+        res = await asyncio.wait_for(coro, timeout=timeout_s)
+        if isinstance(res, tuple) and len(res) == 2:
+            cnt = len(res[0] or []) + len(res[1] or [])
+        elif isinstance(res, list):
+            cnt = len(res)
+        else:
+            cnt = 0
+        ms = int((time.perf_counter() - t0) * 1000)
+        await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "done", "count": cnt, "elapsed_ms": ms})
+        return res
+    except Exception:
+        ms = int((time.perf_counter() - t0) * 1000)
+        await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "done", "count": 0, "elapsed_ms": ms})
+        return []
+
+
 async def run_business_search(
     req: BusinessSearchRequest,
     progress_cb: ProgressCallback | None = None,
@@ -128,9 +150,27 @@ async def run_business_search(
 
     limits = httpx.Limits(max_connections=40, max_keepalive_connections=20)
     async with httpx.AsyncClient(limits=limits, follow_redirects=True) as client:
+        t_plan = time.perf_counter()
+        await emit_pipeline_event({
+            "type": "agent_plan",
+            "mode": "business",
+            "parsed": {
+                "industry": category,
+                "subcategory": req.subcategory,
+                "job_title": req.job_title,
+                "location": location_hint or "Global",
+                "company_name": req.company_name,
+                "limit": req.limit,
+            },
+            "elapsed_ms": 0,
+        })
+        await emit_pipeline_event({"type": "stage", "id": "plan", "status": "done", "detail": f"Targeted {category} ({req.job_title or 'Decision-makers'}) · {location_hint or 'Global'}", "elapsed_ms": int((time.perf_counter() - t_plan) * 1000)})
+
+        t_fan = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "fanout", "status": "running", "detail": "Querying YC directory, HN startups, GitHub Orgs, OpenAlex Corp, GLEIF & SEC EDGAR"})
         await _emit(progress_cb, "Querying YC directory, startup feeds, GitHub orgs, company registries, and OpenAlex corporate records...")
 
-        yc_task = search_yc_companies_and_founders(
+        yc_task = _track_biz_source("yc_directory", "YC Directory", search_yc_companies_and_founders(
             client=client,
             industry=req.industry,
             subcategory=req.subcategory,
@@ -141,53 +181,54 @@ async def run_business_search(
             company_name=req.company_name,
             company_size=req.company_size,
             max_companies=min(max(req.limit, 20), 40),
-        )
-        hn_task = search_hn_startups(
+        ))
+        hn_task = _track_biz_source("hn_yc", "HN Startups", search_hn_startups(
             client=client,
             query_terms=req.company_name or query_terms,
             business_category=category,
             location_hint=location_hint,
             hits_per_page=25,
-        )
-        gh_task = search_github_business_leads(
+        ))
+        gh_task = _track_biz_source("github_orgs", "GitHub Orgs", search_github_business_leads(
             client=client,
             query_terms=query_terms,
             business_category=category,
             location_hint=location_hint,
             company_query=req.company_name,
-        )
-        oa_task = search_openalex_company_leads(
+        ))
+        oa_task = _track_biz_source("openalex_companies", "OpenAlex Corp", search_openalex_company_leads(
             client=client,
             query_terms=req.subcategory or req.keywords or req.industry,
             country_code=cc,
             company_name=req.company_name,
             business_category=category,
             location_hint=location_hint,
-        )
-        gleif_task = search_gleif_companies(
+        ))
+        gleif_task = _track_biz_source("gleif", "GLEIF Registry", search_gleif_companies(
             client=client,
             company_query=req.company_name or (req.subcategory or req.keywords or "").split()[0] if (req.company_name or req.subcategory or req.keywords) else "",
             country_code=cc,
             page_size=6,
-        )
-        sec_task = search_sec_edgar_companies(
+        ))
+        sec_task = _track_biz_source("sec_edgar", "SEC EDGAR", search_sec_edgar_companies(
             client=client,
             company_query=req.company_name,
             limit=5,
-        ) if (req.company_name.strip() and cc in ("", "US")) else asyncio.sleep(0, result=[])
-        paid_task = search_optional_paid_sources(
+        ) if (req.company_name.strip() and cc in ("", "US")) else asyncio.sleep(0, result=[]))
+        paid_task = _track_biz_source("optional_paid", "Optional APIs", search_optional_paid_sources(
             client=client,
             query_terms=query_terms,
             company_name=req.company_name,
             business_category=category,
             location_hint=location_hint,
             job_title=req.job_title,
-        )
+        ))
 
         gathered = await asyncio.gather(
             yc_task, hn_task, gh_task, oa_task, gleif_task, sec_task, paid_task,
             return_exceptions=True,
         )
+        await emit_pipeline_event({"type": "stage", "id": "fanout", "status": "done", "detail": "Company directories & public registries completed", "elapsed_ms": int((time.perf_counter() - t_fan) * 1000)})
 
         all_contacts: list[BusinessContact] = []
         company_targets: list[dict] = []
@@ -229,6 +270,8 @@ async def run_business_search(
 
         # Also extract emails directly from crawled company pages to match against YC/GitHub founders
         company_page_emails: dict[str, tuple[list[str], str]] = {}
+        t_crawl = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "crawl", "status": "running", "detail": f"Scanning {len(crawl_queue)} company websites for team & leadership contacts"})
         if crawl_queue:
             await _emit(progress_cb, f"Crawling public team & contact pages on {len(crawl_queue)} company websites...")
             crawl_sem = asyncio.Semaphore(8)
@@ -301,8 +344,11 @@ async def run_business_search(
                 continue
             filtered.append(c)
 
+        await emit_pipeline_event({"type": "stage", "id": "crawl", "status": "done", "detail": f"Crawled {len(crawl_queue)} company sites · {len(filtered)} matched contacts", "elapsed_ms": int((time.perf_counter() - t_crawl) * 1000)})
+
         # Verify MX for all extracted business emails
         emails_to_check = [c for c in filtered if c.business_email]
+        await emit_pipeline_event({"type": "stage", "id": "verify", "status": "running", "detail": f"Verifying live DNS MX records for {len(emails_to_check)} emails"})
         if emails_to_check:
             await _emit(progress_cb, f"Verifying MX records for {len(emails_to_check)} business emails...")
             mx_cache: dict[str, tuple[bool, list[str]]] = {}
@@ -346,5 +392,6 @@ async def run_business_search(
         )
         final = filtered[: req.limit]
         em_cnt = sum(1 for c in final if c.business_email)
+        await emit_pipeline_event({"type": "stage", "id": "verify", "status": "done", "detail": f"Verified {em_cnt} business emails with live MX & confidence scoring", "elapsed_ms": int((time.perf_counter() - t_crawl) * 1000)})
         await _emit(progress_cb, f"Done: {len(final)} business contacts found ({em_cnt} with verified business emails).")
         return final

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Awaitable, Callable
 import httpx
 import pymupdf
@@ -8,6 +9,7 @@ import pymupdf
 from academic_bot.extractors import classify_role, extract_academic_emails, match_email_to_author, parse_academic_page
 from academic_bot.geo import email_matches_target_country, infer_country_from_host, normalize_country_filter, url_matches_us_or_eu
 from academic_bot.models import ALL_ROLES, ResearcherContact, SearchRequest
+from academic_bot.telemetry import emit_pipeline_event
 from academic_bot.sources.arxiv import search_arxiv_contacts
 from academic_bot.sources.europepmc import search_europepmc
 from academic_bot.sources.github_academic import search_github_academic_contacts
@@ -63,6 +65,13 @@ def _merge_contact(existing: ResearcherContact, incoming: ResearcherContact) -> 
     return existing
 
 
+def _parse_pdf_bytes(raw: bytes) -> tuple[list[str], str, str]:
+    doc = pymupdf.open(stream=raw, filetype="pdf")
+    text = doc[0].get_text("text")[:12_000] if len(doc) > 0 else ""
+    doc.close()
+    return extract_academic_emails(text), *classify_role(text[:4000])
+
+
 async def _fetch_oa_url_emails(
     client: httpx.AsyncClient,
     url: str,
@@ -82,11 +91,7 @@ async def _fetch_oa_url_emails(
         if resp.status_code == 200 and len(resp.content) <= 4_000_000:
             ctype = (resp.headers.get("content-type") or "").lower()
             if "pdf" in ctype or resp.content[:4] == b"%PDF":
-                doc = pymupdf.open(stream=resp.content, filetype="pdf")
-                text = doc[0].get_text("text")[:12_000] if len(doc) > 0 else ""
-                doc.close()
-                emails = extract_academic_emails(text)
-                role_cat, role_lbl = classify_role(text[:4000])
+                emails, role_cat, role_lbl = await asyncio.to_thread(_parse_pdf_bytes, resp.content)
             elif "html" in ctype or "text" in ctype:
                 snippet = resp.text[:90_000]
                 emails = extract_academic_emails(snippet)
@@ -205,6 +210,21 @@ async def _enrich_openalex_candidate(
         )
 
 
+async def _track_source(source_id: str, label: str, coro, timeout_s: float = 16.0):
+    t0 = time.perf_counter()
+    await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "running", "count": 0})
+    try:
+        res = await asyncio.wait_for(coro, timeout=timeout_s)
+        cnt = len(res) if isinstance(res, list) else 0
+        ms = int((time.perf_counter() - t0) * 1000)
+        await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "done", "count": cnt, "elapsed_ms": ms})
+        return res
+    except Exception:
+        ms = int((time.perf_counter() - t0) * 1000)
+        await emit_pipeline_event({"type": "source", "id": source_id, "label": label, "status": "done", "count": 0, "elapsed_ms": ms})
+        return []
+
+
 async def run_search(
     req: SearchRequest,
     progress_cb: ProgressCallback | None = None,
@@ -217,6 +237,8 @@ async def run_search(
 
     limits = httpx.Limits(max_connections=60, max_keepalive_connections=30)
     async with httpx.AsyncClient(limits=limits, follow_redirects=True) as client:
+        t_plan = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "plan", "status": "running", "detail": "Resolving institutions & US/EU aliases"})
         await _emit(progress_cb, "Resolving target US/EU institutions and search queries...")
         resolved_insts = await resolve_institutions(client, req.institution, country_codes)
         inst_ids = [i["id"] for i in resolved_insts if i.get("id")]
@@ -237,10 +259,26 @@ async def run_search(
             institution_query=req.institution,
             institution_homepages=inst_homepages,
         )
+        await emit_pipeline_event({
+            "type": "agent_plan",
+            "mode": "academic",
+            "parsed": {
+                "field": req.research_field,
+                "country": req.country,
+                "institution": req.institution,
+                "resolved_institutions": inst_names[:4],
+                "roles": sorted(selected_roles),
+                "queries": queries[:2],
+            },
+            "elapsed_ms": int((time.perf_counter() - t_plan) * 1000),
+        })
+        await emit_pipeline_event({"type": "stage", "id": "plan", "status": "done", "detail": f"Planned {len(queries)} queries · {len(inst_names) or 'All'} institution targets", "elapsed_ms": int((time.perf_counter() - t_plan) * 1000)})
 
+        t_fan = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "fanout", "status": "running", "detail": "Fan-out across OpenAlex, ORCID, arXiv, PubMed, EuropePMC, OpenReview, HAL & GitHub"})
         await _emit(progress_cb, "Searching OpenAlex, ORCID, arXiv, PubMed, EuropePMC, OpenReview, HAL, GitHub & university pages...")
 
-        oa_task = search_openalex_candidates(
+        oa_task = _track_source("openalex", "OpenAlex", search_openalex_candidates(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
@@ -248,57 +286,57 @@ async def run_search(
             institution_query=req.institution,
             resolved_inst_names=inst_names,
             per_page=35,
-        )
-        orcid_task = search_orcid_contacts(
+        ))
+        orcid_task = _track_source("orcid", "ORCID", search_orcid_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_aliases=inst_aliases if req.institution.strip() else None,
             rows=120,
             phd_focus=(selected_roles == {"PhD Student"}),
-        )
-        arxiv_task = search_arxiv_contacts(
+        ))
+        arxiv_task = _track_source("arxiv", "arXiv", search_arxiv_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_aliases=inst_aliases if req.institution.strip() else None,
             max_papers=45,
-        )
-        pubmed_task = search_pubmed_contacts(
+        ))
+        pubmed_task = _track_source("pubmed", "PubMed", search_pubmed_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_query=inst_names[0] if inst_names else req.institution,
             retmax=100,
-        )
-        epmc_task = search_europepmc(
+        ))
+        epmc_task = _track_source("europepmc", "EuropePMC", search_europepmc(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_query=inst_names[0] if inst_names else req.institution,
             page_size=45,
-        )
-        openreview_task = search_openreview_contacts(
+        ))
+        openreview_task = _track_source("openreview", "OpenReview", search_openreview_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_query=req.institution.strip(),
             limit=16,
-        )
-        hal_task = search_hal_contacts(
+        ))
+        hal_task = _track_source("hal", "HAL EU", search_hal_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_query=req.institution.strip() or (inst_names[0] if inst_names else ""),
             rows=25,
-        )
-        github_task = search_github_academic_contacts(
+        ))
+        github_task = _track_source("github", "GitHub", search_github_academic_contacts(
             client=client,
             research_field=req.research_field,
             country_codes=country_codes,
             institution_query=req.institution.strip(),
             per_page=10,
-        )
+        ))
         # Pace DDG sequentially inside one task to avoid 202 rate limits
         async def _run_ddg_all() -> list[tuple[str, str]]:
             hits: list[tuple[str, str]] = []
@@ -311,14 +349,19 @@ async def run_search(
                 hits.extend(res)
             return hits
 
-        ddg_task = _run_ddg_all()
+        ddg_task = _track_source("web_search", "Directory Discovery", _run_ddg_all())
         probe_tasks = [
-            probe_institution_people_pages(
-                client=client,
-                homepage_url=inst["homepage_url"],
-                institution_name=inst["name"],
-                country=inst["country"],
-                research_field=req.research_field,
+            _track_source(
+                "web_search",
+                "Uni Pages",
+                probe_institution_people_pages(
+                    client=client,
+                    homepage_url=inst["homepage_url"],
+                    institution_name=inst["name"],
+                    country=inst["country"],
+                    research_field=req.research_field,
+                ),
+                timeout_s=14.0,
             )
             for inst in resolved_insts[:2]
             if inst.get("homepage_url")
@@ -328,6 +371,7 @@ async def run_search(
             oa_task, orcid_task, arxiv_task, pubmed_task, epmc_task, openreview_task, hal_task, github_task, ddg_task, *probe_tasks,
             return_exceptions=True,
         )
+        await emit_pipeline_event({"type": "stage", "id": "fanout", "status": "done", "detail": "All 9 academic feeds completed", "elapsed_ms": int((time.perf_counter() - t_fan) * 1000)})
 
         oa_candidates: list[OpenAlexCandidate] = gathered[0] if isinstance(gathered[0], list) else []
         orcid_contacts: list[ResearcherContact] = gathered[1] if isinstance(gathered[1], list) else []
@@ -356,6 +400,8 @@ async def run_search(
             if len(candidate_urls) >= 10:
                 break
 
+        t_crawl = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "crawl", "status": "running", "detail": f"Parsing {len(candidate_urls)} university directories & {len(oa_candidates)} OpenAlex researcher profiles"})
         await _emit(progress_cb, f"Inspecting {len(candidate_urls)} academic directory/profile pages & {len(oa_candidates)} OpenAlex researchers...")
 
         page_sem = asyncio.Semaphore(6)
@@ -397,8 +443,8 @@ async def run_search(
         )
         oa_slice = oa_candidates_sorted[:110]
 
-        unique_arxiv_ids = list(dict.fromkeys(c.arxiv_id for c in oa_slice if c.arxiv_id))[:24]
-        unique_oa_urls = list(dict.fromkeys(c.oa_pdf_url for c in oa_slice if c.oa_pdf_url and "arxiv.org" not in c.oa_pdf_url.lower()))[:20]
+        unique_arxiv_ids = list(dict.fromkeys(c.arxiv_id for c in oa_slice if c.arxiv_id))[:16]
+        unique_oa_urls = list(dict.fromkeys(c.oa_pdf_url for c in oa_slice if c.oa_pdf_url and "arxiv.org" not in c.oa_pdf_url.lower()))[:14]
 
         prefetch_sem = asyncio.Semaphore(16)
 
@@ -413,7 +459,7 @@ async def run_search(
         pre_tasks = [asyncio.create_task(_pre_ax(a)) for a in unique_arxiv_ids] + [asyncio.create_task(_pre_oa(u)) for u in unique_oa_urls]
         if pre_tasks:
             await _emit(progress_cb, f"Extracting author emails from {len(pre_tasks)} open-access & arXiv papers...")
-            _, pend_pre = await asyncio.wait(pre_tasks, timeout=16.0)
+            _, pend_pre = await asyncio.wait(pre_tasks, timeout=11.0)
             for p in pend_pre:
                 p.cancel()
 
@@ -431,13 +477,13 @@ async def run_search(
                         arxiv_lock=arxiv_lock,
                         allow_web_lookup=allow_web,
                     ),
-                    timeout=10.0,
+                    timeout=7.0,
                 )
             except Exception:
                 return None
 
         oa_tasks = [asyncio.create_task(_guarded_enrich(c, False)) for c in oa_slice]
-        done_tasks, pending_tasks = await asyncio.wait(oa_tasks, timeout=14.0)
+        done_tasks, pending_tasks = await asyncio.wait(oa_tasks, timeout=11.0)
         for p in pending_tasks:
             p.cancel()
         oa_enriched = []
@@ -521,8 +567,12 @@ async def run_search(
         )
 
         final_results = results[: req.max_results]
+        await emit_pipeline_event({"type": "stage", "id": "crawl", "status": "done", "detail": f"Extracted & deduplicated {len(final_results)} researchers across university pages & papers", "elapsed_ms": int((time.perf_counter() - t_crawl) * 1000)})
+
         # Verify MX records concurrently for all extracted emails (cached per domain)
         emails_to_check = [r for r in final_results if r.email]
+        t_ver = time.perf_counter()
+        await emit_pipeline_event({"type": "stage", "id": "verify", "status": "running", "detail": f"Checking syntax & live DNS MX records for {len(emails_to_check)} emails"})
         if emails_to_check:
             await _emit(progress_cb, f"Verifying mail servers (DNS MX) for {len(emails_to_check)} extracted emails...")
             mx_cache: dict[str, tuple[bool, list[str]]] = {}
@@ -562,5 +612,6 @@ async def run_search(
 
         email_cnt = sum(1 for r in final_results if r.email)
         mx_cnt = sum(1 for r in final_results if r.email_mx_valid)
+        await emit_pipeline_event({"type": "stage", "id": "verify", "status": "done", "detail": f"Verified {mx_cnt}/{email_cnt} extracted emails against live MX", "elapsed_ms": int((time.perf_counter() - t_ver) * 1000)})
         await _emit(progress_cb, f"Done: {len(final_results)} researchers found ({email_cnt} emails, {mx_cnt} MX-verified).")
         return final_results

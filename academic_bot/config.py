@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import secrets
 from functools import lru_cache
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,8 +25,14 @@ class Settings(BaseSettings):
     jwt_secret_key: str = secrets.token_urlsafe(32)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7  # 7 days
-    auth_required: bool = False  # True in multi-tenant cloud if desired; False preserves frictionless local use
+    auth_required: bool = False  # Enforced automatically when ENVIRONMENT=production unless explicitly overridden
     cors_origins: str = "*"
+
+    @model_validator(mode="after")
+    def _enforce_prod_auth_default(self) -> "Settings":
+        if "AUTH_REQUIRED" not in os.environ and (self.environment or "").strip().lower() == "production":
+            self.auth_required = True
+        return self
 
     # Rate limiting
     rate_limit_per_minute: int = 60

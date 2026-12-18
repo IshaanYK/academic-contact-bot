@@ -175,3 +175,83 @@ def test_rate_limiter_enforces_limit():
     with pytest.raises(HTTPException) as exc:
         limiter.check("127.0.0.1")
     assert exc.value.status_code == 429
+
+
+def test_multipage_routes_prototypes_and_agent_plan(isolated_client):
+    for route in (
+        "/",
+        "/workspace",
+        "/how-to-use",
+        "/how-to-use/dashboard",
+        "/how-to-use/prototypes",
+        "/how-to-use/setup",
+        "/login",
+        "/register",
+        "/static/styles.css",
+        "/static/app.js",
+    ):
+        resp = isolated_client.get(route)
+        assert resp.status_code == 200, f"Route failed: {route}"
+
+    protos = isolated_client.get("/api/prototypes")
+    assert protos.status_code == 200
+    assert len(protos.json()["prototypes"]) >= 4
+
+    plan_biz = isolated_client.post(
+        "/api/agent/plan",
+        json={"prompt": "Find 40 founders of AI startups in California", "preferred_mode": "auto"},
+    )
+    assert plan_biz.status_code == 200
+    assert plan_biz.json()["mode"] == "business"
+    assert plan_biz.json()["query"]["state"] == "California"
+
+    plan_acad = isolated_client.post(
+        "/api/agent/plan",
+        json={"prompt": "Find PhD students working on robotics at MIT", "preferred_mode": "auto"},
+    )
+    assert plan_acad.status_code == 200
+    assert plan_acad.json()["mode"] == "academic"
+    assert plan_acad.json()["query"]["institution"] == "MIT"
+
+
+def test_production_auth_gate_blocks_unauthenticated_workspace_apis(tmp_path, monkeypatch):
+    db_file = tmp_path / "prod_gate.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-prod-secret")
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.delenv("AUTH_REQUIRED", raising=False)
+    get_settings.cache_clear()
+    reset_engine()
+    init_db()
+
+    with TestClient(app) as client:
+        cap = client.get("/api/config/capabilities")
+        assert cap.status_code == 200
+        assert cap.json()["auth_required"] is True
+
+        # Unauthenticated access to workspace APIs is blocked with 401
+        assert client.post("/api/agent/plan", json={"prompt": "robotics at MIT"}).status_code == 401
+        assert client.post("/api/search", json={"research_field": "robotics"}).status_code == 401
+        assert client.post("/api/business/search", json={"industry": "Startups"}).status_code == 401
+        assert client.post("/api/verify-email", json={"email": "test@mit.edu"}).status_code == 401
+        assert client.get("/api/leads").status_code == 401
+        assert client.get("/api/history").status_code == 401
+        assert client.post("/api/export/excel", json={"mode": "business", "results": []}).status_code == 401
+
+        # Public routes and prototypes stay accessible
+        assert client.get("/").status_code == 200
+        assert client.get("/how-to-use/prototypes").status_code == 200
+        assert client.get("/api/prototypes").status_code == 200
+
+        # Registering unlocks authenticated access
+        reg = client.post(
+            "/api/auth/register",
+            json={"email": "founder@company.io", "password": "password123", "full_name": "Founder"},
+        )
+        assert reg.status_code == 200
+        headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+        assert client.post("/api/agent/plan", headers=headers, json={"prompt": "AI founders in California"}).status_code == 200
+        assert client.get("/api/leads", headers=headers).status_code == 200
+
+    reset_engine()
+    get_settings.cache_clear()
