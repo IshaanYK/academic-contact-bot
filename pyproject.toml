@@ -26,5 +26,11 @@ dependencies = [
   "openpyxl>=3.1.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["academic_bot*"]
+
+[tool.setuptools.package-data]
+academic_bot = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
